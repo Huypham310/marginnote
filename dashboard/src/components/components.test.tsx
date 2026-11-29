@@ -23,6 +23,31 @@ describe("Snippet", () => {
     expect(container.querySelector("mark")?.textContent).toBe("hello");
     expect(container.textContent).toBe('<img src=x onerror="alert(1)"> said hello');
   });
+
+  it("adds an ellipsis on the sides where the snippet was cut", () => {
+    const { container, rerender } = render(
+      <p>
+        <Snippet snippet="two <mark>three</mark> <mark>four</mark>" fullText="one two three four five" />
+      </p>,
+    );
+    expect(container.textContent).toBe("… two three four …");
+
+    // snippet = start of the text -> only a trailing ellipsis
+    rerender(
+      <p>
+        <Snippet snippet="<mark>one</mark> two" fullText="one two three" />
+      </p>,
+    );
+    expect(container.textContent).toBe("one two …");
+
+    // no fullText -> old behaviour
+    rerender(
+      <p>
+        <Snippet snippet="two <mark>three</mark>" />
+      </p>,
+    );
+    expect(container.textContent).toBe("two three");
+  });
 });
 
 describe("Pagination", () => {

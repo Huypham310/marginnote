@@ -53,7 +53,7 @@ export async function SearchResults({ searchParams }: { searchParams: SearchPara
             <p className="text-slate-800">
               {/* when only the note matched, ts_headline returns a cut-off piece of the text
                   with nothing marked; the whole highlight reads better then */}
-              {h.snippet?.includes("<mark>") ? <Snippet snippet={h.snippet} /> : h.text}
+              {h.snippet?.includes("<mark>") ? <Snippet snippet={h.snippet} fullText={h.text} /> : h.text}
             </p>
             {h.note && <p className="mt-1 line-clamp-2 text-sm text-slate-500">{h.note}</p>}
             <div className="mt-2 flex flex-wrap items-center gap-x-3 text-xs text-slate-500">

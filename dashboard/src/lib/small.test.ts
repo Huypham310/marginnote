@@ -1,7 +1,33 @@
 import { describe, expect, it } from "vitest";
 import { parseId } from "./ids";
 import { slugify } from "./slug";
-import { splitSnippet } from "./snippet";
+import { snippetEdges, splitSnippet } from "./snippet";
+
+describe("snippetEdges", () => {
+  const text = "Mocks agree with whatever you told them; only a real database tells you the truth.";
+
+  it("flags a snippet cut at both ends", () => {
+    expect(snippetEdges("with whatever you <mark>told</mark> them", text)).toEqual({ start: true, end: true });
+  });
+
+  it("flags only the end when the snippet starts at the first word", () => {
+    expect(snippetEdges("Mocks agree with <mark>whatever</mark> you", text)).toEqual({ start: false, end: true });
+  });
+
+  it("flags only the start when the snippet reaches the end", () => {
+    expect(snippetEdges("a real database tells you the <mark>truth</mark>.", text)).toEqual({ start: true, end: false });
+  });
+
+  it("no ellipsis when the snippet is the whole text (even without the final dot)", () => {
+    expect(snippetEdges(text.replace("truth", "<mark>truth</mark>").replace(/\.$/, ""), text)).toEqual({ start: false, end: false });
+  });
+
+  it("ignores whitespace differences and gives up when the snippet isn't in the text", () => {
+    expect(snippetEdges("Mocks  agree\nwith", "Mocks agree with")).toEqual({ start: false, end: false });
+    expect(snippetEdges("<mark>nope</mark>", text)).toEqual({ start: false, end: false });
+    expect(snippetEdges("", text)).toEqual({ start: false, end: false });
+  });
+});
 
 describe("splitSnippet", () => {
   it("splits on <mark> markers", () => {

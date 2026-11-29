@@ -112,6 +112,7 @@ Two tables (`api/migrations/001_init.sql`):
 | Tags in the search vector through an IMMUTABLE wrapper | Generated columns only accept IMMUTABLE functions and `array_to_string` is declared STABLE; for `text[]` it can't change, so `tags_to_text()` wraps it (migration 002 drops and re-adds the column, which re-indexes existing rows) |
 | API calls from the dashboard server, not the browser | Keeps `API_TOKEN` out of client bundles |
 | Search snippets rendered as text, only `<mark>` turned into elements | `ts_headline` does not escape the highlighted text, so `dangerouslySetInnerHTML` would be an XSS hole |
+| "…" added around snippets by the dashboard, not by SQL | `ts_headline` returns a plain window of the text with no ellipsis; the dashboard compares the snippet (minus `<mark>`) with the full highlight text and shows "…" on the side that was cut |
 | Integration tests against a real PostgreSQL | Full-text ranking, `ON CONFLICT` and generated columns can't be faked convincingly with mocks |
 
 ## Development

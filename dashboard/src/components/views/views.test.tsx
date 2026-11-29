@@ -112,6 +112,20 @@ describe("SearchResults", () => {
     expect((screen.getByLabelText("Tag") as HTMLSelectElement).value).toBe("react");
   });
 
+  it("puts an ellipsis around a snippet cut out of a longer highlight", async () => {
+    api.search.mockResolvedValue({
+      items: [hit({ text: "intro words, then hooks are explained, and more words follow", snippet: "then <mark>hooks</mark> are explained" })],
+      total: 1,
+      limit: 20,
+      offset: 0,
+    });
+    api.tags.mockResolvedValue([]);
+    const { container } = render(await SearchResults({ searchParams: sp({ q: "hooks" }) }));
+    expect(container.querySelector("mark")?.textContent).toBe("hooks");
+    // closest <p> = the result paragraph that holds the snippet
+    expect(container.querySelector("mark")?.closest("p")?.textContent).toBe("… then hooks are explained …");
+  });
+
   it("shows the full text when only the note matched", async () => {
     api.search.mockResolvedValue({
       items: [hit({ text: "Mocks agree with whatever you told them; only a real database tells you", snippet: "Mocks agree with whatever you told them; only a real", note: "tests run on postgres" })],
